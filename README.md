@@ -1,4 +1,6 @@
-# self-defending-webapp## File Ownership
+# self-defending-webapp
+
+## File Ownership
 | Member | Role | Files to Edit |
 | :--- | :--- | :--- |
 | **Member 1** | Backend & Security | `app.py`, `database.py`, `security.py` |
