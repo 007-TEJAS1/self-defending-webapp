@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SOC Dashboard · CampusHub Sentinel</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: #0f172a;
+      --panel-2: #111c33;
+      --line: rgba(148, 163, 184, .16);
+      --muted: #94a3b8;
+    }
+    body {
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: #e2e8f0;
+      background:
+        radial-gradient(1000px 480px at 88% -12%, rgba(56, 189, 248, .13), transparent 60%),
+        radial-gradient(900px 500px at -10% 18%, rgba(99, 102, 241, .15), transparent 55%),
+        var(--bg);
+    }
+    .navbar-soc {
+      background: rgba(7, 11, 20, .86);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      background: linear-gradient(135deg, #6366f1, #22d3ee);
+      box-shadow: 0 8px 18px rgba(79, 70, 229, .35);
+    }
+    .brand-accent {
+      color: #67e8f9;
+    }
+    .eyebrow {
+      font-size: .7rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: #818cf8;
+    }
+    .tracking-tight {
+      letter-spacing: -.02em;
+    }
+    .card-soc {
+      background: linear-gradient(180deg, rgba(17, 28, 51, .92), rgba(15, 23, 42, .94));
+      border: 1px solid var(--line);
+      border-radius: 1rem;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, .25);
+    }
+    .stat-card {
+      transition: transform .18s ease, border-color .18s ease;
+    }
+    .stat-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(99, 102, 241, .45);
+    }
+    .stat-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      flex-shrink: 0;
+    }
+    .stat-label {
+      font-size: .68rem;
+      font-weight: 700;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .stat-value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -.02em;
+      font-variant-numeric: tabular-nums;
+    }
+    .live-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: pulse 1.9s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, .5); }
+      70% { box-shadow: 0 0 0 7px rgba(52, 211, 153, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+    }
+    .data-badge {
+      font-size: .66rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      padding: .42em .7em;
+      border: 1px solid transparent;
+    }
+    .data-badge.live {
+      color: #6ee7b7;
+      border-color: rgba(52, 211, 153, .4);
+      background: rgba(16, 185, 129, .1);
+    }
+    .data-badge.demo {
+      color: #fcd34d;
+      border-color: rgba(251, 191, 36, .4);
+      background: rgba(245, 158, 11, .1);
+    }
+    .data-badge.reconnecting {
+      color: #fda4af;
+      border-color: rgba(251, 113, 133, .4);
+      background: rgba(244, 63, 94, .1);
+    }
+    .refresh-badge {
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, .08);
+      border: 1px solid rgba(52, 211, 153, .35);
+      font-size: .66rem;
+      font-weight: 600;
+    }
+    .chart-wrap {
+      position: relative;
+      height: 300px;
+      max-width: 460px;
+      margin: 0 auto;
+    }
+    .alerts-table {
+      margin-bottom: 0;
+      font-size: .86rem;
+      --bs-table-bg: transparent;
+      --bs-table-color: #e2e8f0;
+      --bs-table-hover-bg: rgba(99, 102, 241, .07);
+      --bs-table-hover-color: #f8fafc;
+      --bs-table-border-color: transparent;
+    }
+    .alerts-table thead th {
+      padding-top: .9rem;
+      padding-bottom: .9rem;
+      background: transparent;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      font-size: .66rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .alerts-table tbody td {
+      padding-top: .75rem;
+      padding-bottom: .75rem;
+      border-bottom: 1px solid rgba(148, 163, 184, .09);
+      vertical-align: middle;
+    }
+    .alerts-table tbody tr:last-child td {
+      border-bottom: 0;
+    }
+    .ip-cell {
+      color: #7dd3fc;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: .8rem;
+      white-space: nowrap;
+    }
+    .details-cell {
+      min-width: 200px;
+      color: #cbd5e1;
+    }
+    .severity-badge {
+      display: inline-block;
+      padding: .38em .6em;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      font-size: .64rem;
+      font-weight: 700;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .severity-critical {
+      color: #fca5a5;
+      background: rgba(239, 68, 68, .14);
+      border-color: rgba(239, 68, 68, .4);
+    }
+    .severity-high {
+      color: #fdba74;
+      background: rgba(249, 115, 22, .14);
+      border-color: rgba(249, 115, 22, .4);
+    }
+    .severity-medium {
+      color: #fde68a;
+      background: rgba(245, 158, 11, .12);
+      border-color: rgba(245, 158, 11, .35);
+    }
+    .severity-low {
+      color: #7dd3fc;
+      background: rgba(14, 165, 233, .12);
+      border-color: rgba(14, 165, 233, .35);
+    }
+    .status-pill {
+      display: inline-block;
+      margin-left: .4rem;
+      padding: .1em .55em;
+      border: 1px solid;
+      border-radius: 999px;
+      font-size: .63rem;
+      font-weight: 700;
+      letter-spacing: .04em;
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+    .status-blocked {
+      color: #fca5a5;
+      border-color: rgba(248, 113, 113, .35);
+    }
+    .status-banned {
+      color: #f87171;
+      background: rgba(239, 68, 68, .08);
+      border-color: rgba(239, 68, 68, .5);
+    }
+    .status-quarantined {
+      color: #fcd34d;
+      background: rgba(245, 158, 11, .08);
+      border-color: rgba(251, 191, 36, .4);
+    }
+    .status-released {
+      color: #6ee7b7;
+      border-color: rgba(52, 211, 153, .4);
+    }
+    .status-monitoring {
+      color: #7dd3fc;
+      border-color: rgba(56, 189, 248, .35);
+    }
+    .action-btn {
+      padding: .2rem .5rem;
+      border-radius: .45rem;
+      font-size: .71rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .toast-stack {
+      z-index: 1090;
+      max-width: min(92vw, 390px);
+    }
+    .toast-card {
+      display: flex;
+      align-items: flex-start;
+      gap: .65rem;
+      padding: .85rem 1rem;
+      border: 1px solid var(--line);
+      border-radius: .75rem;
+      background: #111c33;
+      color: #e2e8f0;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, .4);
+      font-size: .84rem;
+      animation: toastIn .22s ease;
+      transition: opacity .22s ease, transform .22s ease;
+    }
+    .toast-card.toast-leaving {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .spin {
+      display: inline-block;
+      animation: spin .8s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    @media (max-width: 767.98px) {
+      .stat-value { font-size: 1.5rem; }
+      .chart-wrap { height: 270px; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-dark navbar-soc sticky-top">
+    <div class="container-fluid px-3 px-lg-4">
+      <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="#">
+        <span class="brand-mark"><i class="bi bi-shield-lock-fill"></i></span>
+        <span>CampusHub <span class="brand-accent">SOC</span></span>
+      </a>
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#socNav" aria-controls="socNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="socNav">
+        <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-1">
+          <li class="nav-item"><a class="nav-link active fw-semibold" aria-current="page" href="#">Overview</a></li>
+          <li class="nav-item"><a class="nav-link text-secondary" href="#attackChartCard">Attack Analytics</a></li>
+          <li class="nav-item"><a class="nav-link text-secondary" href="#alertsSection">Live Alerts</a></li>
+        </ul>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <span id="dataSourceBadge" class="badge rounded-pill data-badge demo">
+            <span class="live-dot me-1"></span><span id="dataSourceText">DEMO DATA</span>
+          </span>
+          <div class="dropdown">
+            <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="bi bi-person-badge me-1"></i>Admin
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><span class="dropdown-item-text small text-secondary">security@campushub.local</span></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="/">Student portal</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container-fluid px-3 px-lg-4 py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+      <div>
+        <div class="eyebrow mb-2">Security Operations Center</div>
+        <h1 class="h3 fw-bold tracking-tight mb-1">Threat Defense Overview</h1>
+        <p class="text-secondary small mb-0">Live visibility into attacks, honeypot activity, and quarantined hosts.</p>
+      </div>
+      <button type="button" class="btn btn-sm btn-outline-info" id="refreshBtn">
+        <i class="bi bi-arrow-clockwise me-1" id="refreshIcon"></i>Refresh now
+      </button>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card card-soc stat-card h-100">
+          <div class="card-body d-flex align-items-center gap-3 p-3 p-xl-4">
+            <span class="stat-icon" style="background: rgba(99, 102, 241, .14); color: #a5b4fc;"><i class="bi bi-activity"></i></span>
+            <div>
+              <div class="stat-label mb-1">Total Requests</div>
+              <div class="stat-value" id="stat-total-requests">12,847</div>
+              <div class="small text-secondary mt-1">Last 24 hours</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card card-soc stat-card h-100">
+          <div class="card-body d-flex align-items-center gap-3 p-3 p-xl-4">
+            <span class="stat-icon" style="background: rgba(239, 68, 68, .14); color: #fca5a5;"><i class="bi bi-shield-x"></i></span>
+            <div>
+              <div class="stat-label mb-1">Blocked Attacks</div>
+              <div class="stat-value" id="stat-blocked-attacks">342</div>
+              <div class="small text-secondary mt-1">WAF + IPS rules</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card card-soc stat-card h-100">
+          <div class="card-body d-flex align-items-center gap-3 p-3 p-xl-4">
+            <span class="stat-icon" style="background: rgba(245, 158, 11, .14); color: #fcd34d;"><i class="bi bi-bug"></i></span>
+            <div>
+              <div class="stat-label mb-1">Honeypot Hits</div>
+              <div class="stat-value" id="stat-honeypot-hits">57</div>
+              <div class="small text-secondary mt-1">Decoy endpoints</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card card-soc stat-card h-100">
+          <div class="card-body d-flex align-items-center gap-3 p-3 p-xl-4">
+            <span class="stat-icon" style="background: rgba(16, 185, 129, .14); color: #6ee7b7;"><i class="bi bi-lock-fill"></i></span>
+            <div>
+              <div class="stat-label mb-1">Quarantined IPs</div>
+              <div class="stat-value" id="stat-quarantined-ips">12</div>
+              <div class="small text-secondary mt-1">Active blocks</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card card-soc mb-4" id="attackChartCard">
+      <div class="card-body p-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+          <div>
+            <h2 class="h6 fw-bold mb-1">Attack Types</h2>
+            <p class="text-secondary small mb-0">Distribution of detected attack vectors</p>
+          </div>
+          <span class="badge rounded-pill bg-dark border border-secondary-subtle small" id="chartTotalBadge">0 events</span>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="attackChart" aria-label="Attack types chart" role="img"></canvas>
+          <div id="chartFallback" class="d-none position-absolute top-50 start-50 translate-middle text-secondary small text-center">Chart library unavailable.</div>
+        </div>
+      </div>
+    </div>
+
+    <section class="card card-soc" id="alertsSection">
+      <div class="card-body p-0">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 p-3 p-lg-4" style="border-bottom: 1px solid var(--line);">
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <h2 class="h6 fw-bold mb-0">Live Alerts</h2>
+            <span class="badge rounded-pill refresh-badge">Auto-refresh · 3s</span>
+          </div>
+          <span class="small text-secondary" id="alertMeta">Showing preview data — waiting for /api/alerts</span>
+        </div>
+        <div class="table-responsive">
+          <table class="table alerts-table align-middle" id="alertsTable">
+            <thead>
+              <tr>
+                <th scope="col">Timestamp</th>
+                <th scope="col">Attacker IP</th>
+                <th scope="col">Attack Type</th>
+                <th scope="col">Severity</th>
+                <th scope="col">Details</th>
+                <th scope="col" class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="alertsBody">
+              <tr>
+                <td colspan="6" class="text-center text-secondary py-5">Loading alerts…</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <p class="text-center text-secondary small mt-4 mb-2">CampusHub Sentinel SOC · Security Operations Dashboard</p>
+  </main>
+
+  <div class="toast-container position-fixed bottom-0 end-0 p-3 toast-stack" id="toastStack" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    const REFRESH_INTERVAL_MS = 3000;
+    const MOCK_STATS = {
+      totalRequests: 12847,
+      blockedAttacks: 342,
+      honeypotHits: 57,
+      quarantinedIps: 12
+    };
+    const MOCK_ALERTS = [
+      { timestamp: Date.now() - 42 * 1000, ip: '203.0.113.45', type: 'SQL Injection', severity: 'Critical', details: 'UNION SELECT payload blocked on /login', status: 'blocked' },
+      { timestamp: Date.now() - 3 * 60 * 1000, ip: '198.51.100.23', type: 'Brute Force', severity: 'High', details: '27 failed login attempts in 60 seconds', status: 'quarantined' },
+      { timestamp: Date.now() - 6 * 60 * 1000, ip: '192.0.2.88', type: 'Honeypot Trap', severity: 'High', details: 'Decoy link /admin-backup accessed by scanner', status: 'quarantined' },
+      { timestamp: Date.now() - 11 * 60 * 1000, ip: '203.0.113.17', type: 'XSS Attempt', severity: 'Medium', details: 'Script tag probe in search parameter q', status: 'blocked' },
+      { timestamp: Date.now() - 18 * 60 * 1000, ip: '198.51.100.204', type: 'Path Traversal', severity: 'High', details: '../../etc/passwd requested on decoy route', status: 'blocked' },
+      { timestamp: Date.now() - 26 * 60 * 1000, ip: '192.0.2.31', type: 'Bad Bot / Scanner', severity: 'Low', details: 'Directory enumeration across 12 paths', status: 'monitoring' },
+      { timestamp: Date.now() - 41 * 60 * 1000, ip: '203.0.113.91', type: 'CSRF Attempt', severity: 'Medium', details: 'Missing or forged token on profile update', status: 'blocked' }
+    ];
+    const ACTION_ENDPOINTS = {
+      ban: '/api/ban-ip',
+      quarantine: '/api/quarantine-ip',
+      release: '/api/release-ip'
+    };
+    const ACTION_LABELS = {
+      ban: 'Ban IP',
+      quarantine: 'Quarantine',
+      release: 'Release'
+    };
+    const ACTION_STATUS = {
+      ban: 'Banned',
+      quarantine: 'Quarantined',
+      release: 'Released'
+    };
+    const SEVERITY_CLASSES = {
+      critical: 'severity-critical',
+      high: 'severity-high',
+      medium: 'severity-medium',
+      low: 'severity-low'
+    };
+    const STATUS_CLASSES = {
+      Blocked: 'status-blocked',
+      Banned: 'status-banned',
+      Quarantined: 'status-quarantined',
+      Released: 'status-released',
+      Monitoring: 'status-monitoring'
+    };
+    const STATUS_DISPLAY = {
+      blocked: 'Blocked',
+      banned: 'Banned',
+      quarantined: 'Quarantined',
+      released: 'Released',
+      monitored: 'Monitoring',
+      monitoring: 'Monitoring'
+    };
+    const CHART_COLORS = ['#6366f1', '#f97316', '#ef4444', '#22d3ee', '#a855f7', '#10b981', '#f43f5e', '#eab308'];
+    const ipStatus = {};
+
+    let currentAlerts = [];
+    let currentStats = { ...MOCK_STATS };
+    let hasLiveData = false;
+    let isRefreshing = false;
+    let attackChart = null;
+
+    const alertsBody = document.getElementById('alertsBody');
+    const dataSourceBadge = document.getElementById('dataSourceBadge');
+    const dataSourceText = document.getElementById('dataSourceText');
+    const alertMeta = document.getElementById('alertMeta');
+    const chartTotalBadge = document.getElementById('chartTotalBadge');
+    const statEls = {
+      totalRequests: document.getElementById('stat-total-requests'),
+      blockedAttacks: document.getElementById('stat-blocked-attacks'),
+      honeypotHits: document.getElementById('stat-honeypot-hits'),
+      quarantinedIps: document.getElementById('stat-quarantined-ips')
+    };
+
+    function normalizeSeverity(value) {
+      const text = String(value || 'low').trim().toLowerCase();
+      if (text === 'critical' || text === 'high' || text === 'medium' || text === 'low') {
+        return text.charAt(0).toUpperCase() + text.slice(1);
+      }
+      return 'Low';
+    }
+
+    function normalizeAlert(raw) {
+      const source = raw && typeof raw === 'object' ? raw : {};
+      const rawTimestamp = source.timestamp ?? source.time ?? source.created_at ?? source.createdAt ?? '';
+      const rawIp = source.ip ?? source.attacker_ip ?? source.attackerIp ?? source.source_ip ?? source.sourceIp ?? '';
+      return {
+        timestamp: rawTimestamp,
+        ip: String(rawIp || 'unknown'),
+        type: String(source.type ?? source.attack_type ?? source.attackType ?? 'Unknown'),
+        severity: normalizeSeverity(source.severity ?? source.level),
+        details: String(source.details ?? source.description ?? source.message ?? source.payload ?? 'No additional details'),
+        status: String(source.status ?? source.action ?? '').trim().toLowerCase()
+      };
+    }
+
+    function formatTimestamp(value) {
+      if (value === null || value === undefined || value === '') return '—';
+      let parsed = value;
+      if (typeof value === 'string' && /^\d+$/.test(value.trim())) {
+        parsed = Number(value);
+      }
+      if (typeof parsed === 'number' && parsed < 1e12) {
+        parsed = parsed * 1000;
+      }
+      const date = new Date(parsed);
+      if (Number.isNaN(date.getTime())) return String(value);
+      return date.toLocaleString(undefined, {
+        month: 'short',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+      });
+    }
+
+    function createElement(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    function effectiveStatus(alert) {
+      const local = ipStatus[alert.ip];
+      if (local) return local;
+      return STATUS_DISPLAY[alert.status] || null;
+    }
+
+    function buildActionButton(action, ip) {
+      const styles = {
+        ban: 'btn-outline-danger',
+        quarantine: 'btn-outline-warning',
+        release: 'btn-outline-success'
+      };
+      const button = createElement('button', `btn action-btn ${styles[action]}`, ACTION_LABELS[action]);
+      button.type = 'button';
+      button.dataset.action = action;
+      button.dataset.ip = ip;
+      button.title = `${ACTION_LABELS[action]} for ${ip}`;
+      return button;
+    }
+
+    function renderAlerts(alerts, refreshChart = true) {
+      alertsBody.textContent = '';
+      if (!Array.isArray(alerts) || alerts.length === 0) {
+        const row = document.createElement('tr');
+        const cell = createElement('td', 'text-center text-secondary py-5', 'No alerts recorded yet.');
+        cell.colSpan = 6;
+        row.appendChild(cell);
+        alertsBody.appendChild(row);
+        if (refreshChart) updateChart(alerts || []);
+        return;
+      }
+      alerts.forEach((alert) => {
+        const row = document.createElement('tr');
+
+        const timeCell = createElement('td', 'text-nowrap text-secondary small', formatTimestamp(alert.timestamp));
+
+        const ipCell = document.createElement('td');
+        ipCell.appendChild(createElement('span', 'ip-cell', alert.ip));
+
+        const typeCell = createElement('td', 'fw-semibold text-nowrap', alert.type);
+
+        const severityCell = document.createElement('td');
+        const severityClass = SEVERITY_CLASSES[alert.severity.toLowerCase()] || 'severity-low';
+        severityCell.appendChild(createElement('span', `severity-badge ${severityClass}`, alert.severity));
+
+        const detailsCell = createElement('td', 'details-cell');
+        detailsCell.appendChild(document.createTextNode(alert.details));
+        const status = effectiveStatus(alert);
+        if (status) {
+          detailsCell.appendChild(createElement('span', `status-pill ${STATUS_CLASSES[status] || 'status-monitoring'}`, status));
+        }
+
+        const actionsCell = createElement('td', 'text-end');
+        const actionWrap = createElement('div', 'd-inline-flex flex-wrap gap-1 justify-content-end');
+        actionWrap.appendChild(buildActionButton('ban', alert.ip));
+        actionWrap.appendChild(buildActionButton('quarantine', alert.ip));
+        actionWrap.appendChild(buildActionButton('release', alert.ip));
+        actionsCell.appendChild(actionWrap);
+
+        row.append(timeCell, ipCell, typeCell, severityCell, detailsCell, actionsCell);
+        alertsBody.appendChild(row);
+      });
+      if (refreshChart) updateChart(alerts);
+    }
+
+    function buildAttackCounts(alerts) {
+      const counts = new Map();
+      (alerts || []).forEach((alert) => {
+        const label = alert.type || 'Unknown';
+        counts.set(label, (counts.get(label) || 0) + 1);
+      });
+      return {
+        labels: Array.from(counts.keys()),
+        values: Array.from(counts.values())
+      };
+    }
+
+    function initChart() {
+      const canvas = document.getElementById('attackChart');
+      const fallback = document.getElementById('chartFallback');
+      if (!canvas) return;
+      if (typeof Chart === 'undefined') {
+        canvas.classList.add('d-none');
+        if (fallback) fallback.classList.remove('d-none');
+        return;
+      }
+      attackChart = new Chart(canvas, {
+        type: 'doughnut',
+        data: {
+          labels: [],
+          datasets: [{
+            label: 'Detected events',
+            data: [],
+            backgroundColor: [],
+            borderColor: '#0f172a',
+            borderWidth: 3,
+            hoverOffset: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '64%',
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                color: '#cbd5e1',
+                usePointStyle: true,
+                pointStyle: 'circle',
+                boxWidth: 8,
+                padding: 16,
+                font: { size: 11, weight: '500' }
+              }
+            },
+            tooltip: {
+              backgroundColor: '#111c33',
+              borderColor: 'rgba(148, 163, 184, .25)',
+              borderWidth: 1,
+              padding: 10,
+              titleColor: '#e2e8f0',
+              bodyColor: '#cbd5e1'
+            }
+          }
+        }
+      });
+    }
+
+    function updateChart(alerts) {
+      const { labels, values } = buildAttackCounts(alerts);
+      if (chartTotalBadge) {
+        const total = values.reduce((sum, count) => sum + count, 0);
+        chartTotalBadge.textContent = `${total} ${total === 1 ? 'event' : 'events'}`;
+      }
+      if (!attackChart) return;
+      attackChart.data.labels = labels;
+      attackChart.data.datasets[0].data = values;
+      attackChart.data.datasets[0].backgroundColor = labels.map((_, index) => CHART_COLORS[index % CHART_COLORS.length]);
+      attackChart.update();
+    }
+
+    function deriveStats(alerts, apiStats) {
+      const stats = apiStats && typeof apiStats === 'object' ? apiStats : {};
+      const pickNumber = (...keys) => {
+        for (const key of keys) {
+          const value = stats[key];
+          if (value !== undefined && value !== null && value !== '' && Number.isFinite(Number(value))) {
+            return Number(value);
+          }
+        }
+        return null;
+      };
+      const apiTotal = pickNumber('total_requests', 'totalRequests', 'requests');
+      const apiBlocked = pickNumber('blocked_attacks', 'blockedAttacks', 'blocked');
+      const apiHoneypot = pickNumber('honeypot_hits', 'honeypotHits', 'honeypot');
+      const apiQuarantined = pickNumber('quarantined_ips', 'quarantinedIps', 'quarantined');
+      const blockedFromAlerts = alerts.filter((alert) => ['blocked', 'banned', 'quarantined'].includes(alert.status)).length;
+      const honeypotFromAlerts = alerts.filter((alert) => /honeypot|trap|decoy/i.test(alert.type)).length;
+      const quarantinedFromAlerts = alerts.filter((alert) => alert.status === 'quarantined' || ipStatus[alert.ip] === 'Quarantined').length;
+      return {
+        totalRequests: apiTotal ?? alerts.length,
+        blockedAttacks: apiBlocked ?? blockedFromAlerts,
+        honeypotHits: apiHoneypot ?? honeypotFromAlerts,
+        quarantinedIps: apiQuarantined ?? quarantinedFromAlerts
+      };
+    }
+
+    function setStat(element, value) {
+      if (!element) return;
+      const numeric = Number(value);
+      element.textContent = Number.isFinite(numeric) ? numeric.toLocaleString() : String(value ?? '—');
+    }
+
+    function updateSummary(stats) {
+      setStat(statEls.totalRequests, stats.totalRequests);
+      setStat(statEls.blockedAttacks, stats.blockedAttacks);
+      setStat(statEls.honeypotHits, stats.honeypotHits);
+      setStat(statEls.quarantinedIps, stats.quarantinedIps);
+    }
+
+    function setDataSourceBadge(mode) {
+      if (!dataSourceBadge || !dataSourceText) return;
+      dataSourceBadge.classList.remove('live', 'demo', 'reconnecting');
+      if (mode === 'live') {
+        dataSourceBadge.classList.add('live');
+        dataSourceText.textContent = 'LIVE';
+        if (alertMeta) alertMeta.textContent = 'Connected to /api/alerts';
+      } else if (mode === 'reconnecting') {
+        dataSourceBadge.classList.add('reconnecting');
+        dataSourceText.textContent = 'RECONNECTING';
+        if (alertMeta) alertMeta.textContent = 'Connection lost — showing last known data';
+      } else {
+        dataSourceBadge.classList.add('demo');
+        dataSourceText.textContent = 'DEMO DATA';
+        if (alertMeta) alertMeta.textContent = 'Showing preview data — waiting for /api/alerts';
+      }
+    }
+
+    function showToast(message, variant = 'info') {
+      const stack = document.getElementById('toastStack');
+      if (!stack) return;
+      const palette = {
+        success: { color: '#6ee7b7', border: 'rgba(52, 211, 153, .4)', icon: 'bi-check-circle-fill' },
+        warning: { color: '#fcd34d', border: 'rgba(251, 191, 36, .4)', icon: 'bi-exclamation-triangle-fill' },
+        danger: { color: '#fca5a5', border: 'rgba(248, 113, 113, .45)', icon: 'bi-x-octagon-fill' },
+        info: { color: '#7dd3fc', border: 'rgba(56, 189, 248, .4)', icon: 'bi-info-circle-fill' }
+      };
+      const style = palette[variant] || palette.info;
+      const toast = createElement('div', 'toast-card');
+      toast.style.borderColor = style.border;
+      toast.setAttribute('role', 'status');
+      const icon = createElement('i', `bi ${style.icon}`);
+      icon.style.color = style.color;
+      const text = createElement('div', 'flex-grow-1', message);
+      toast.append(icon, text);
+      stack.appendChild(toast);
+      setTimeout(() => {
+        toast.classList.add('toast-leaving');
+        setTimeout(() => toast.remove(), 240);
+      }, 3400);
+    }
+
+    async function handleAction(action, ip, button) {
+      const endpoint = ACTION_ENDPOINTS[action];
+      const label = ACTION_LABELS[action];
+      if (!endpoint || !label) return;
+      if (!ip || ip === 'unknown') {
+        showToast('Cannot apply action: attacker IP is missing.', 'danger');
+        return;
+      }
+      button.disabled = true;
+      button.innerHTML = '<span class="spinner-border spinner-border-sm" aria-hidden="true"></span>';
+      let live = false;
+      try {
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ip: ip })
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        live = true;
+      } catch (error) {
+        live = false;
+      }
+      ipStatus[ip] = ACTION_STATUS[action];
+      renderAlerts(currentAlerts, false);
+      const message = live
+        ? `${label} applied to ${ip}.`
+        : `${label} simulated for ${ip} — backend endpoint is not live yet.`;
+      showToast(message, live ? 'success' : 'warning');
+    }
+
+    async function refreshAlerts() {
+      if (isRefreshing) return;
+      isRefreshing = true;
+      const refreshIcon = document.getElementById('refreshIcon');
+      if (refreshIcon) refreshIcon.classList.add('spin');
+      try {
+        const response = await fetch('/api/alerts', {
+          method: 'GET',
+          headers: { 'Accept': 'application/json' },
+          cache: 'no-store'
+        });
+        if (!response.ok) throw new Error(`Alerts endpoint returned ${response.status}`);
+        const payload = await response.json();
+        const rawAlerts = Array.isArray(payload) ? payload : (payload && (payload.alerts ?? payload.data));
+        if (!Array.isArray(rawAlerts)) throw new Error('Unexpected alerts payload');
+        const apiStats = payload && !Array.isArray(payload) ? (payload.stats ?? payload.summary ?? null) : null;
+        currentAlerts = rawAlerts.map(normalizeAlert);
+        currentStats = deriveStats(currentAlerts, apiStats);
+        hasLiveData = true;
+        setDataSourceBadge('live');
+        renderAlerts(currentAlerts);
+        updateSummary(currentStats);
+      } catch (error) {
+        if (!hasLiveData) {
+          currentAlerts = MOCK_ALERTS.map(normalizeAlert);
+          currentStats = { ...MOCK_STATS };
+          setDataSourceBadge('demo');
+          renderAlerts(currentAlerts);
+          updateSummary(currentStats);
+        } else {
+          setDataSourceBadge('reconnecting');
+        }
+      } finally {
+        isRefreshing = false;
+        if (refreshIcon) refreshIcon.classList.remove('spin');
+      }
+    }
+
+    function init() {
+      initChart();
+      currentAlerts = MOCK_ALERTS.map(normalizeAlert);
+      currentStats = { ...MOCK_STATS };
+      setDataSourceBadge('demo');
+      renderAlerts(currentAlerts);
+      updateSummary(currentStats);
+
+      alertsBody.addEventListener('click', (event) => {
+        const button = event.target.closest('button[data-action]');
+        if (!button || button.disabled) return;
+        handleAction(button.dataset.action, button.dataset.ip, button);
+      });
+
+      const refreshBtn = document.getElementById('refreshBtn');
+      if (refreshBtn) refreshBtn.addEventListener('click', refreshAlerts);
+
+      refreshAlerts();
+      setInterval(refreshAlerts, REFRESH_INTERVAL_MS);
+    }
+
+    init();
+  </script>
+</body>
+</html>
